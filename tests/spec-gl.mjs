@@ -1,12 +1,13 @@
 // Echte WebGL2: doet de shim de wereld-shader goed en komt het beeld terug als je orbit
 // uitzet? Dit draait tegen een browser, niet tegen een mock.
-import { bewaarPng } from './lib.mjs';
+import { bewaarPng, wachtTot } from './lib.mjs';
 
 export const naam = 'webgl: wereld-shader en on/off';
 
 export async function run(ctx) {
   const cdp = await ctx.tab('gl.html');
-  await cdp.eval('!!window.__gl && !!window.__orbitMath');
+  // wachten tot de shim klaar is met opstarten (paneelknop bestaat pas dan)
+  await wachtTot(cdp, 'document.readyState === "complete" && !!document.getElementById("mini-muis") && !!window.__gl', 20000);
 
   const bron = await cdp.eval('window.__gl.bron()');
   if (!bron.includes('uniform mat4 uOrbit')) throw new Error('uOrbit ontbreekt in de vertexshader');
