@@ -36,6 +36,11 @@ function kopieerPaginas() {
   for (const naam of readdirSync(van)) copyFileSync(join(van, naam), join(WERK, naam));
 }
 
+setTimeout(() => {
+  console.log(rood('WATCHDOG: afgebroken na 5 minuten'));
+  process.exit(3);
+}, 300000).unref();
+
 async function main() {
   const herkomst = await haalOrbit();
   kopieerPaginas();
@@ -97,8 +102,12 @@ async function main() {
 
 async function draai(spec, ctx) {
   const naam = spec.naam || 'naamloos';
+  console.log('-> ' + naam);
   try {
-    const detail = await spec.run(ctx);
+    const detail = await Promise.race([
+      spec.run(ctx),
+      new Promise((_, fout) => setTimeout(() => fout(new Error('duurde langer dan 120 s')), 120000)),
+    ]);
     return { naam, ok: true, detail: typeof detail === 'string' ? detail : '' };
   } catch (e) {
     return { naam, ok: false, detail: String(e && e.message ? e.message : e) };
