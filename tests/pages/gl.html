@@ -38,7 +38,13 @@ if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link: ' + gl
 gl.uniformBlockBinding(prog, gl.getUniformBlockIndex(prog, 'Projection'), 0);
 gl.uniformBlockBinding(prog, gl.getUniformBlockIndex(prog, 'DynamicTransforms'), 1);
 
-const proj = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1]);
+// perspectief: near 0.1, far 100 -> z_ndc blijft binnen [-1,1] (anders clipt de driehoek weg)
+const proj = new Float32Array([
+  1, 0, 0, 0,
+  0, 1, 0, 0,
+  0, 0, -1.002, -1,
+  0, 0, -0.2, 0,
+]);
 const bufProj = gl.createBuffer();
 gl.bindBuffer(gl.UNIFORM_BUFFER, bufProj);
 gl.bufferData(gl.UNIFORM_BUFFER, proj, gl.DYNAMIC_DRAW);
@@ -52,9 +58,9 @@ gl.bufferData(gl.UNIFORM_BUFFER, mv, gl.DYNAMIC_DRAW);
 gl.bindBuffer(gl.UNIFORM_BUFFER, null);
 
 const punten = new Float32Array([
-  -0.8, -0.8, 0,
-  0.8, -0.8, 0,
-  0.0, 0.9, 0,
+  -1.6, -1.6, 0,
+  1.6, -1.6, 0,
+  0.0, 1.6, 0,
 ]);
 const vbo = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
