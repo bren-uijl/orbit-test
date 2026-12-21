@@ -155,8 +155,9 @@ export async function verbind(tab) {
   }
   const ws = new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise((klaar, fout) => {
-    ws.addEventListener('open', klaar, { once: true });
-    ws.addEventListener('error', () => fout(new Error('kon niet verbinden met de tab')), { once: true });
+    const noodrem = setTimeout(() => fout(new Error('WS ging niet open binnen 15 s')), 15000);
+    ws.addEventListener('open', () => { clearTimeout(noodrem); klaar(); }, { once: true });
+    ws.addEventListener('error', () => { clearTimeout(noodrem); fout(new Error('kon niet verbinden met de tab')); }, { once: true });
   });
   const cdp = new Cdp(ws);
   await cdp.stuur('Runtime.enable');
