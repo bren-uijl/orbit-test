@@ -1,4 +1,6 @@
 // De muis-module, gemeten aan wat er bij de client binnenkomt (nagebootste client).
+import { bewaarPng } from './lib.mjs';
+
 export const naam = 'muis: geen lock, camera stil, klik komt aan';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -47,6 +49,8 @@ export async function run(ctx) {
     throw new Error(`klik niet in het midden: ${naKlik[0].x},${naKlik[0].y} i.p.v. ${doek.mx},${doek.my}`);
   }
   if (naKlik[0].knop !== 0) throw new Error('klik had knop 0 moeten zijn');
+
+  await bewaarPng(cdp, 'muis-na-klik.png');
 
   // 4. Slepen = kijken: beweging gaat door, maar er wordt geen blok geplaatst.
   await cdp.eval('window.__reset()');
