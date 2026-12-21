@@ -1,5 +1,7 @@
 // Echte WebGL2: doet de shim de wereld-shader goed en komt het beeld terug als je orbit
 // uitzet? Dit draait tegen een browser, niet tegen een mock.
+import { bewaarPng } from './lib.mjs';
+
 export const naam = 'webgl: wereld-shader en on/off';
 
 export async function run(ctx) {
@@ -13,7 +15,9 @@ export async function run(ctx) {
 
   const rust = await cdp.eval('window.__gl.teken(0, 0, false)');
   const gedraaid = await cdp.eval('window.__gl.teken(0.6, 0.3, true)');
+  await bewaarPng(cdp, 'gl-gedraaid.png');
   const terug = await cdp.eval('window.__gl.teken(0, 0, false)');
+  await bewaarPng(cdp, 'gl-rust.png');
 
   if (!rust || rust.aan < 1000) throw new Error(`driehoek niet zichtbaar (${JSON.stringify(rust)})`);
   if (gedraaid.som === rust.som) throw new Error('orbit aan verandert het beeld niet');
