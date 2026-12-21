@@ -1,5 +1,5 @@
 // De muis-module, gemeten aan wat er bij de client binnenkomt (nagebootste client).
-import { bewaarPng } from './lib.mjs';
+import { bewaarPng, wachtTot } from './lib.mjs';
 
 export const naam = 'muis: geen lock, camera stil, klik komt aan';
 
@@ -11,7 +11,8 @@ async function muis(cdp, type, x, y, extra = {}) {
 
 export async function run(ctx) {
   const cdp = await ctx.tab('nepper.html');
-  await cdp.eval('!!window.__nepper && !!window.__orbitMath');
+  // wachten tot de shim klaar is met opstarten (paneelknop bestaat pas dan)
+  await wachtTot(cdp, 'document.readyState === "complete" && !!document.getElementById("mini-muis") && !!window.__nepper', 20000);
 
   // 1. De client denkt dat hij de muis heeft, de browser niet.
   const lock = await cdp.eval(`(() => {
