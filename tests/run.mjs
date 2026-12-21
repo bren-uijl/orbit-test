@@ -98,6 +98,7 @@ async function main() {
     process.exit(1);
   }
   console.log(groen(`\nalles groen (${uitslagen.length} onderdelen)`));
+  process.exit(0);
 }
 
 async function draai(spec, ctx) {
