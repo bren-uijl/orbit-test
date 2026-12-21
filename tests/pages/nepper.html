@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="nl">
+<head><meta charset="utf-8"><title>nagebootste client</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;cursor:crosshair}</style></head>
+<body>
+<canvas id="doek" width="640" height="360"></canvas>
+<script src="/orbit.js"></script>
+<script>
+// Doet zich voor als de client: een WebGL2-canvas plus oor voor muisgebeurtenissen.
+// De test meet hier wat er werkelijk bij de client binnenkomt.
+const doek = document.getElementById('doek');
+const gl = doek.getContext('webgl2');
+gl.clearColor(0.1, 0.2, 0.3, 1);
+gl.clear(gl.COLOR_BUFFER_BIT);
+
+window.__nepper = { dx: 0, dy: 0, kliks: [], bewegingen: 0 };
+
+window.addEventListener('mousemove', (e) => {
+  if (!e.movementX && !e.movementY) return;
+  window.__nepper.bewegingen += 1;
+  window.__nepper.dx += e.movementX;
+  window.__nepper.dy += e.movementY;
+}, false);
+
+window.addEventListener('mousedown', (e) => {
+  window.__nepper.kliks.push({
+    x: e.clientX,
+    y: e.clientY,
+    knop: e.button,
+    doel: e.target && e.target.id ? e.target.id : (e.target && e.target.tagName) || '',
+  });
+}, false);
+
+window.addEventListener('mouseup', () => { window.__nepper.laatstLos = Date.now(); }, false);
+
+window.__reset = () => {
+  window.__nepper.dx = 0;
+  window.__nepper.dy = 0;
+  window.__nepper.kliks = [];
+  window.__nepper.bewegingen = 0;
+};
+
+window.__doek = () => {
+  const r = doek.getBoundingClientRect();
+  return { x: r.left, y: r.top, w: r.width, h: r.height, mx: Math.round(r.left + r.width / 2), my: Math.round(r.top + r.height / 2) };
+};
+</script>
+</body></html>
