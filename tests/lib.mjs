@@ -69,7 +69,7 @@ export async function startBrowser(pad, profiel) {
   const eind = Date.now() + 30000;
   while (Date.now() < eind) {
     try {
-      const antwoord = await fetch(basis + '/json/version');
+      const antwoord = await fetch(basis + '/json/version', { signal: AbortSignal.timeout(3000) });
       if (antwoord.ok) {
         await antwoord.json();
         return { proc, basis, poort };
@@ -85,16 +85,20 @@ export async function startBrowser(pad, profiel) {
 
 export async function stopBrowser(proc) {
   try { process.kill(-proc.pid, 'SIGKILL'); } catch (e) { /* niets */ }
+  try { proc.kill('SIGKILL'); } catch (e) { /* niets */ }
 }
 
 export async function openTab(basis, url) {
-  const antwoord = await fetch(`${basis}/json/new?${encodeURIComponent(url)}`, { method: 'PUT' });
+  const antwoord = await fetch(`${basis}/json/new?${encodeURIComponent(url)}`, { method: 'PUT', signal: AbortSignal.timeout(10000) });
   const tab = await antwoord.json();
   return tab;
 }
 
 export async function closeTab(basis, id) {
-  try { await fetch(`${basis}/json/close/${id}`); } catch (e) { /* niets */ }
+  // best effort: nooit blijven hangen als de browser niet meer antwoordt
+  try {
+    await fetch(`${basis}/json/close/${id}`, { signal: AbortSignal.timeout(3000) });
+  } catch (e) { /* niets */ }
 }
 
 export class Cdp {
