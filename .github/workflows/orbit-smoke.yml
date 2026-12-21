@@ -1,0 +1,72 @@
+name: orbit-rooktest
+
+on:
+  workflow_dispatch:
+  push:
+  schedule:
+    - cron: '17 5 * * *'
+
+concurrency:
+  group: orbit-rooktest
+  cancel-in-progress: true
+
+jobs:
+  rekenwerk:
+    name: rekenwerk (geen browser)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: invarianten van de orbit-matrix
+        env:
+          ORBIT_URL: https://uijl.org/orbit/orbit.js
+        run: node tests/run.mjs --geen-browser
+
+  browser:
+    name: browser (WebGL2 + muis)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: chrome-versie
+        run: google-chrome --version || chromium --version || true
+      - name: webgl- en muistests
+        env:
+          CHROME: /usr/bin/google-chrome
+          ORBIT_URL: https://uijl.org/orbit/orbit.js
+        run: node tests/run.mjs --browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: werk-browser
+          path: werk/
+          retention-days: 7
+
+  client:
+    name: echte client op uijl.org
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: client-rooktest
+        env:
+          CHROME: /usr/bin/google-chrome
+          ORBIT_URL: https://uijl.org/orbit/orbit.js
+          ORBIT_CLIENT_URL: https://uijl.org/orbit/?v=ci&nomacro
+        run: node tests/run.mjs --client
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: werk-client
+          path: werk/
+          retention-days: 7
