@@ -1,0 +1,9 @@
+{
+  "name": "orbit-smoke",
+  "private": true,
+  "type": "module",
+  "description": "Rooktest voor de orbit-shim van de Eaglercraft-client (uijl.org/orbit)",
+  "scripts": {
+    "test": "node tests/run.mjs"
+  }
+}
