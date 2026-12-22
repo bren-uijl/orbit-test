@@ -1,6 +1,7 @@
 // De echte client op uijl.org: laadt de shim, patcht hij de shaders, staan de muis-instellingen
 // goed en blijven de shaders foutloos? Dit is de test die op de Pi nooit lukte.
 export const naam = 'echte client: shim actief, shaders gezond, muis vrij';
+export const tijd = 420000;
 
 const CLIENT_URL = process.env.ORBIT_CLIENT_URL || 'https://uijl.org/orbit/?v=ci&nomacro';
 
