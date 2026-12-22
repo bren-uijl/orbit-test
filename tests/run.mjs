@@ -107,7 +107,7 @@ async function draai(spec, ctx) {
   try {
     const detail = await Promise.race([
       spec.run(ctx),
-      new Promise((_, fout) => setTimeout(() => fout(new Error('duurde langer dan 120 s')), 120000)),
+      new Promise((_, fout) => setTimeout(() => fout(new Error('duurde langer dan ' + Math.round((spec.tijd || 120000) / 1000) + ' s')), spec.tijd || 120000)),
     ]);
     return { naam, ok: true, detail: typeof detail === 'string' ? detail : '' };
   } catch (e) {
